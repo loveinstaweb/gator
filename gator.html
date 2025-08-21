@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GATOR — Jungle Meme (Demo)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  html{scroll-behavior:smooth}
+  :root{
+    --bg1:#0a1f17; --bg2:#0f2a1d; --bg3:#13412b; 
+    --leaf1:#1e7a48; --leaf2:#2aa162; --accent:#b7ff6a; --sun:#ffe27a;
+    --ink:#0b1210;
+  }
+  body{color:#eafff3; background:
+      radial-gradient(1200px 800px at 80% -10%, #1a3b2b 0%, transparent 55%),
+      radial-gradient(1000px 700px at 0% 100%, #153c2b 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg1), var(--bg2) 35%, var(--bg3));
+    min-height:100dvh;}
+
+  /* subtle jungle texture */
+  .canopy:before,.canopy:after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:-2; opacity:.12; mix-blend-mode:overlay;
+    background-image:
+      radial-gradient(#fff2 1px, transparent 1.5px),
+      radial-gradient(#fff2 1px, transparent 1.5px);
+    background-size:26px 26px, 26px 26px;
+    background-position:0 0, 13px 13px;
+  }
+
+  /* sewer pipes crown at very top */
+  .pipes{position:sticky; top:0; z-index:60; height:62px; background:transparent}
+  .pipes svg{display:block; width:100%; height:62px; filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+
+  /* nav */
+  .nav{backdrop-filter:saturate(130%) blur(8px); background:rgba(10,25,20,.6)}
+  .row{max-width:74rem;margin-inline:auto;padding-inline:1rem}
+  .pill{background:linear-gradient(90deg,#2aa162,#7bf3a3); color:#0b1a12; border-radius:999px; padding:.42rem .9rem; font-weight:900}
+
+  /* glass cards */
+  .glass{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:1rem; backdrop-filter: blur(6px)}
+  .ringy{box-shadow: 0 18px 42px rgba(0,0,0,.35), inset 0 0 0 12px #ffffff18}
+
+  .btn{display:inline-flex; align-items:center; gap:.6rem; padding:.9rem 1.25rem; border-radius:999px; font-weight:800}
+  .btn-cta{background:linear-gradient(90deg,var(--accent),#d9ff9f); color:#072216; box-shadow:0 6px 0 #7acb3f}
+  .btn-cta:active{transform:translateY(2px); box-shadow:0 4px 0 #7acb3f}
+  .btn-ghost{border:2px solid #eafff3; color:#eafff3; background:transparent}
+
+  .reveal{opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease}
+  .reveal.visible{opacity:1; transform:none}
+  .shadow-title{text-shadow:4px 4px 0 #07150f}
+
+  /* crocodile habitat frame */
+  .habitat{position:relative; background:linear-gradient(180deg,#113a29,#0e2d21); border:1px solid #ffffff1a}
+  .habitat:before{
+    content:""; position:absolute; inset:0; pointer-events:none; 
+    background: radial-gradient(300px 160px at 20% 10%, #ffffff09 0, transparent 70%),
+                radial-gradient(300px 160px at 80% 0%, #ffffff07 0, transparent 70%);
+  }
+
+  /* accessible copy feedback */
+  .copied{animation:pop .8s ease}
+  @keyframes pop{0%{transform:scale(.9)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+</style>
+</head>
+<body class="canopy">
+<!-- Config -->
+<script>
+const CONFIG = {
+  COIN_NAME: "GATOR",
+  TAGLINE: "Crawl slow. Bite hard. HODL harder. 🐊",
+  TELEGRAM_URL:"",          // leave empty -> buttons hide
+  TWITTER_URL: "",          // leave empty -> buttons hide
+  CONTRACT_SHORT:"0xA11i…G8TOR",
+};
+</script>
+
+<!-- Sewer pipes crown -->
+<div class="pipes" aria-hidden="true">
+  <svg viewBox="0 0 1200 90" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <!-- twin pipes -->
+    <defs>
+      <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#7f8a8f"/><stop offset="0.5" stop-color="#cfd7db"/><stop offset="1" stop-color="#7f8a8f"/>
+      </linearGradient>
+      <linearGradient id="grime" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0b1a14"/><stop offset="1" stop-color="#0b1a1400"/>
+      </linearGradient>
+    </defs>
+    <g>
+      <rect x="-20" y="8" width="1240" height="18" rx="9" fill="url(#steel)"/>
+      <rect x="-20" y="40" width="1240" height="18" rx="9" fill="url(#steel)"/>
+      <!-- brackets -->
+      <g fill="#4e585d">
+        <rect x="60" y="4" width="10" height="26" rx="2"/><rect x="60" y="36" width="10" height="26" rx="2"/>
+        <rect x="300" y="4" width="10" height="26" rx="2"/><rect x="300" y="36" width="10" height="26" rx="2"/>
+        <rect x="540" y="4" width="10" height="26" rx="2"/><rect x="540" y="36" width="10" height="26" rx="2"/>
+        <rect x="780" y="4" width="10" height="26" rx="2"/><rect x="780" y="36" width="10" height="26" rx="2"/>
+        <rect x="1020" y="4" width="10" height="26" rx="2"/><rect x="1020" y="36" width="10" height="26" rx="2"/>
+      </g>
+      <!-- grime shade -->
+      <rect x="-20" y="58" width="1240" height="32" fill="url(#grime)"/>
+      <!-- tiny drips -->
+      <g fill="#6fd68a">
+        <path d="M180,58 q4,16 -2,26 q-6,10 -6,0 q0,-14 4,-26 z" opacity=".35"/>
+        <path d="M860,58 q4,12 -1,20 q-5,8 -5,0 q0,-11 3,-20 z" opacity=".3"/>
+        <path d="M1080,58 q5,14 -1,24 q-6,10 -6,0 q0,-12 3,-24 z" opacity=".28"/>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<!-- NAV -->
+<header class="nav sticky top-0 z-50 border-b border-white/10">
+  <div class="row h-16 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="pill" id="brand">GATOR</div>
+    </div>
+    <nav class="hidden md:flex items-center gap-6 text-sm font-semibold">
+      <a href="#about" class="hover:opacity-80">About</a>
+      <a href="#how" class="hover:opacity-80">How To Buy</a>
+      <a href="#tokenomics" class="hover:opacity-80">Tokenomics</a>
+      <a href="#roadmap" class="hover:opacity-80">Roadmap</a>
+      <a href="#faq" class="hover:opacity-80">FAQ</a>
+    </nav>
+    <div class="hidden sm:flex gap-2">
+      <a class="btn btn-ghost" id="xLink" href="#" target="_blank" rel="noopener">X</a>
+      <a class="btn btn-cta" id="tgLink" href="#" target="_blank" rel="noopener">Buy Now</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="row pt-10 pb-12 grid lg:grid-cols-2 gap-10 items-center">
+  <div class="reveal space-y-5">
+    <h1 class="text-[44px] sm:text-6xl font-black leading-[1.05] shadow-title" id="title">GATOR</h1>
+    <p class="text-lg opacity-90 max-w-xl" id="tag">Crawl slow. Bite hard. HODL harder. 🐊</p>
+    <div class="flex flex-wrap gap-3">
+      <a href="#how" class="btn btn-cta">Buy Now</a>
+      <a id="joinBtn" href="#" target="_blank" class="btn btn-ghost">Join Telegram</a>
+    </div>
+    <div class="flex items-center gap-2 mt-4">
+      <span class="bg-black/60 rounded-lg px-3 py-2 text-sm" id="contractBadge" aria-live="polite"></span>
+      <button id="copyBtn" class="btn btn-ghost" aria-label="Copy contract to clipboard">Copy</button>
+      <span id="copyNote" class="text-sm opacity-70" role="status" aria-live="polite"></span>
+    </div>
+    <div class="mt-4 text-sm opacity-70">Visual demo. Replace with real, verified info before launch.</div>
+  </div>
+
+  <!-- Crocodile mascot (inline SVG) -->
+  <div class="reveal">
+    <div class="ringy rounded-2xl overflow-hidden habitat">
+      <div class="aspect-[4/3] flex items-center justify-center">
+        <svg viewBox="0 0 640 480" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Crocodile mascot">
+          <defs>
+            <linearGradient id="gatorSkin" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2aa162"/><stop offset="1" stop-color="#1e7a48"/>
+            </linearGradient>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0f3023"/><stop offset="1" stop-color="#0a241a"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="480" fill="url(#sky)"/>
+          <!-- river -->
+          <ellipse cx="320" cy="410" rx="250" ry="40" fill="#07271b" opacity=".6"/>
+          <!-- croc body -->
+          <g transform="translate(80,140)">
+            <path d="M40 160 C120 80, 260 60, 420 120 C520 160, 520 220, 420 240 C260 280, 120 240, 40 200 Z" fill="url(#gatorSkin)" stroke="#134c31" stroke-width="6"/>
+            <!-- scutes -->
+            <path d="M120 150 l20 -30 l20 30 M180 140 l20 -30 l20 30 M240 130 l20 -30 l20 30 M300 140 l20 -30 l20 30" stroke="#0c3a26" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <!-- eye ridge -->
+            <ellipse cx="430" cy="160" rx="40" ry="22" fill="#2aa162" stroke="#134c31" stroke-width="6"/>
+            <circle cx="438" cy="158" r="8" fill="#07150f"/>
+            <!-- jaw -->
+            <path d="M420 180 C480 160, 560 160, 560 180 C560 200, 480 200, 420 190 Z" fill="#e2f8e9" stroke="#134c31" stroke-width="6"/>
+            <!-- teeth -->
+            <g fill="#fff">
+              <path d="M450 178 l8 16 l-16 0 z"/><path d="M470 174 l8 16 l-16 0 z"/><path d="M490 172 l8 16 l-16 0 z"/><path d="M510 172 l8 16 l-16 0 z"/><path d="M530 174 l8 16 l-16 0 z"/>
+            </g>
+            <!-- nostrils -->
+            <circle cx="560" cy="174" r="4" fill="#0a241a"/><circle cx="552" cy="176" r="3" fill="#0a241a"/>
+            <!-- tail tip -->
+            <path d="M30 190 q-24 12 -30 38 q18 -6 36 -2" fill="#2aa162" stroke="#134c31" stroke-width="6"/>
+          </g>
+          <!-- reeds -->
+          <g stroke="#1f7b4a" stroke-width="6" stroke-linecap="round">
+            <path d="M60 420 q20 -50 10 -110"/>
+            <path d="M110 430 q20 -60 6 -120"/>
+            <path d="M560 430 q-20 -50 -10 -110"/>
+            <path d="M510 420 q-20 -60 -6 -120"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="row pb-10">
+  <div class="glass p-6 md:p-8 reveal">
+    <h2 class="text-2xl font-bold mb-2">About</h2>
+    <p class="opacity-90">Raised in the sewers, crowned by the jungle. <b>GATOR</b> doesn’t rush — it waits, then snaps. Clean UI, goofy soul, mobile-first. Demo site only.</p>
+    <ul class="grid sm:grid-cols-3 gap-3 mt-4">
+      <li class="glass p-4">🌿 <b>Jungle Vibes</b><br><span class="text-sm opacity-75">Leafy gradients, misty glow.</span></li>
+      <li class="glass p-4">🧪 <b>Hand-Coded</b><br><span class="text-sm opacity-75">HTML/CSS/JS, no templates.</span></li>
+      <li class="glass p-4">🛡️ <b>Honest Demo</b><br><span class="text-sm opacity-75">No token here; add your own.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- HOW TO BUY -->
+<section id="how" class="row pb-12">
+  <h2 class="text-2xl font-bold mb-4 reveal">How to Buy</h2>
+  <div class="grid md:grid-cols-3 gap-4">
+    <div class="glass p-5 reveal"><div class="text-lg font-semibold">1) Create a wallet</div><p class="text-sm opacity-80 mt-1">Install a trusted wallet.</p></div>
+    <div class="glass p-5 reveal"><div class="text-lg font-semibold">2) Get some gas</div><p class="text-sm opacity-80 mt-1">Fund the chain you use.</p></div>
+    <div class="glass p-5 reveal"><div class="text-lg font-semibold">3) Swap for GATOR</div><p class="text-sm opacity-80 mt-1">Use a reputable DEX; verify addresses.</p></div>
+  </div>
+</section>
+
+<!-- TOKENOMICS (DEMO) -->
+<section id="tokenomics" class="row pb-16 grid lg:grid-cols-2 gap-8 items-start">
+  <div class="reveal">
+    <h2 class="text-2xl font-bold">Tokenomics (Demo)</h2>
+    <p class="text-sm opacity-80 mt-2">Example split for style only — replace with verified numbers if you ever launch.</p>
+    <ul class="mt-4 space-y-2 text-sm">
+      <li><span class="inline-block w-2.5 h-2.5 bg-lime-300 rounded-sm mr-2"></span> Community — 35%</li>
+      <li><span class="inline-block w-2.5 h-2.5 bg-emerald-400 rounded-sm mr-2"></span> Jungle Tax — 20%</li>
+      <li><span class="inline-block w-2.5 h-2.5 bg-teal-400 rounded-sm mr-2"></span> Treasury — 20%</li>
+      <li><span class="inline-block w-2.5 h-2.5 bg-green-500 rounded-sm mr-2"></span> Rewards — 15%</li>
+      <li><span class="inline-block w-2.5 h-2.5 bg-yellow-300 rounded-sm mr-2"></span> Conservation — 10%</li>
+    </ul>
+  </div>
+  <div class="reveal glass p-4"><canvas id="donut" height="320"></canvas><p class="text-xs opacity-60 mt-2">Style demo only.</p></div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap" class="row pb-12">
+  <h2 class="text-2xl font-bold mb-4 reveal">Roadmap</h2>
+  <div class="grid md:grid-cols-4 gap-4">
+    <div class="glass p-5 reveal"><div class="text-xs uppercase opacity-70">Q1</div><div class="font-semibold mt-1">Drain Patrol</div><p class="text-sm opacity-80 mt-1">Scout the pipes; map the memes.</p></div>
+    <div class="glass p-5 reveal"><div class="text-xs uppercase opacity-70">Q2</div><div class="font-semibold mt-1">Swamp Sessions</div><p class="text-sm opacity-80 mt-1">Community co-ops & art raids.</p></div>
+    <div class="glass p-5 reveal"><div class="text-xs uppercase opacity-70">Q3</div><div class="font-semibold mt-1">The Gator Vault</div><p class="text-sm opacity-80 mt-1">Fan art wall & highlights.</p></div>
+    <div class="glass p-5 reveal"><div class="text-xs uppercase opacity-70">Q4</div><div class="font-semibold mt-1">Jungle Jamboree</div><p class="text-sm opacity-80 mt-1">A day for giggles IRL.</p></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="row pb-16">
+  <h2 class="text-2xl font-bold mb-4 reveal">FAQ</h2>
+  <div class="grid lg:grid-cols-2 gap-4">
+    <details class="glass p-4 reveal"><summary class="cursor-pointer font-semibold">Is this a real coin?</summary><p class="mt-2 text-sm opacity-85">No — this is a design demo. Always verify contracts and do your own research.</p></details>
+    <details class="glass p-4 reveal"><summary class="cursor-pointer font-semibold">Why crocodile?</summary><p class="mt-2 text-sm opacity-85">Patience of a sniper, smile of a meme. 🐊</p></details>
+    <details class="glass p-4 reveal"><summary class="cursor-pointer font-semibold">How do I buy safely?</summary><p class="mt-2 text-sm opacity-85">Use official links, small test swaps, and never share seed phrases.</p></details>
+    <details class="glass p-4 reveal"><summary class="cursor-pointer font-semibold">Can I join the community?</summary><p class="mt-2 text-sm opacity-85">Yes — hop in the chat, bring memes, be kind.</p></details>
+  </div>
+</section>
+
+<!-- FOOTER CTA -->
+<section class="row pb-14">
+  <div class="glass p-6 text-center reveal">
+    <div class="text-lg font-semibold" id="cta">Join the GATOR Community</div>
+    <p class="opacity-80 text-sm mt-1">No promises. Just jungle vibes & pixels.</p>
+    <div class="mt-3 flex justify-center gap-3">
+      <a id="ctaTg" href="#" target="_blank" class="btn btn-cta">Telegram</a>
+      <a id="ctaX" href="#" target="_blank" class="btn btn-ghost">X / Twitter</a>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const $ = (id)=>document.getElementById(id);
+  const brand = $("brand"), title = $("title"), tag = $("tag"),
+        joinBtn = $("joinBtn"), xLink = $("xLink"), tgLink = $("tgLink"),
+        cta = $("cta"), ctaTg = $("ctaTg"), ctaX = $("ctaX"),
+        contractBadge = $("contractBadge"), copyBtn = $("copyBtn"), copyNote = $("copyNote");
+
+  // Apply config
+  brand.textContent = CONFIG.COIN_NAME;
+  title.textContent = CONFIG.COIN_NAME;
+  tag.textContent = CONFIG.TAGLINE;
+  cta.textContent  = `Join the  Community`;
+  contractBadge.textContent = CONFIG.CONTRACT_SHORT;
+
+  // Safe link logic (no random accounts)
+  const isValid = (u)=>/^https?:\/\//i.test(u);
+  if(isValid(CONFIG.TELEGRAM_URL)){
+    tgLink.href = CONFIG.TELEGRAM_URL; tgLink.target="_blank"; tgLink.rel="noopener";
+    ctaTg.href = CONFIG.TELEGRAM_URL;  ctaTg.target="_blank"; ctaTg.rel="noopener";
+  }else{ tgLink.style.display="none"; ctaTg.style.display="none"; }
+
+  if(isValid(CONFIG.TWITTER_URL)){
+    xLink.href = CONFIG.TWITTER_URL; xLink.target="_blank"; xLink.rel="noopener";
+    ctaX.href  = CONFIG.TWITTER_URL; ctaX.target="_blank";  ctaX.rel="noopener";
+  }else{ xLink.style.display="none"; ctaX.style.display="none"; }
+
+  // Copy contract
+  copyBtn.addEventListener('click',()=>{
+    const txt = CONFIG.CONTRACT_SHORT.replace(/\u2026/g,'');
+    navigator.clipboard.writeText(txt).then(()=>{
+      contractBadge.classList.add('copied'); copyNote.textContent="Copied!";
+      setTimeout(()=>{contractBadge.classList.remove('copied'); copyNote.textContent="";}, 800);
+    });
+  });
+
+  // Reveal on scroll (respect reduced motion)
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'));
+  }
+
+  // Tokenomics donut (demo) — updated label
+  const ctx=document.getElementById('donut');
+  if(ctx){
+    new Chart(ctx,{type:'doughnut',
+      data:{labels:['Community','Jungle Tax','Treasury','Rewards','Conservation'],
+        datasets:[{data:[35,20,20,15,10],
+          backgroundColor:['#b7ff6a','#34d399','#2dd4bf','#22c55e','#fde047'],
+          borderWidth:0, borderRadius:12}]},
+      options:{cutout:'62%', plugins:{legend:{display:false}}}
+    });
+  }
+})();
+</script>
+</body>
